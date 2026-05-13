@@ -1,5 +1,4 @@
 const express = require('express');
-const { Pool } = require('pg');
 const path = require('path');
 const { buildLandingContext } = require('./lib/landing-context');
 
@@ -11,11 +10,6 @@ if (!process.env.DATABASE_URL) {
   console.error('ERROR: DATABASE_URL environment variable is required');
   process.exit(1);
 }
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('localhost') ? false : { rejectUnauthorized: false }
-});
 
 app.use(express.json());
 
@@ -39,6 +33,9 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (_req, res) => {
   res.render('layout', buildLandingContext());
 });
+
+// Dashboard: Charles Drappier command center
+app.use('/dashboard', require('./routes/dashboard'));
 
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiloteHQ — Charles Drappier</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap">
+  <%- themeCSS %>
+  <style>
+    /* ── Dashboard layout ── */
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--fg);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-brand .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--fg);
+      background: var(--bg-elevated);
+    }
+
+    /* ── Main layout ── */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 32px;
+      gap: 32px;
+    }
+
+    /* ── Person sidebar ── */
+    .person-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      align-self: start;
+      position: sticky;
+      top: 80px;
+    }
+
+    .person-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24px;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .person-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .person-role {
+      font-size: 13px;
+      color: var(--fg-muted);
+      margin-bottom: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .stat-block {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-number.accent { color: var(--accent-light); }
+    .stat-number.urgent { color: var(--urgent); }
+    .stat-number.done   { color: var(--done); }
+    .stat-number.warn   { color: #f59e0b; }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    .person-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .person-meta {
+      font-size: 12px;
+      color: var(--fg-muted);
+      line-height: 1.8;
+    }
+
+    /* ── Content area ── */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    /* ── Section card ── */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: var(--bg-elevated);
+      color: var(--fg-muted);
+      font-weight: 600;
+      font-family: var(--font-body);
+    }
+
+    /* ── Add form ── */
+    .add-form {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .add-form input, .add-form select, .add-form textarea {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 9px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .add-form input:focus, .add-form select:focus, .add-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .add-form input::placeholder {
+      color: var(--fg-muted);
+    }
+
+    .add-form input.flex-1 { flex: 1; }
+
+    .add-form select {
+      flex-shrink: 0;
+    }
+
+    .add-form select option {
+      background: var(--bg-elevated);
+    }
+
+    .btn {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+
+    /* ── Task list ── */
+    .task-list, .commitment-list {
+      list-style: none;
+    }
+
+    .task-item, .commitment-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .task-item:last-child, .commitment-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-item:hover, .commitment-item:hover {
+      background: var(--bg-elevated);
+    }
+
+    .task-item.done {
+      opacity: 0.45;
+    }
+
+    /* checkbox */
+    .task-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .task-check:hover {
+      border-color: var(--accent);
+    }
+
+    .task-item.done .task-check {
+      background: var(--done);
+      border-color: var(--done);
+    }
+
+    .check-icon {
+      display: none;
+      width: 12px;
+      height: 12px;
+    }
+
+    .task-item.done .check-icon { display: block; }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--fg-muted);
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+
+    /* priority tag */
+    .priority-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .priority-tag.urgent { background: rgba(239,68,68,0.15); color: var(--urgent); }
+    .priority-tag.high   { background: rgba(249,115,22,0.15); color: #f97316; }
+    .priority-tag.normal { background: rgba(99,102,241,0.12); color: var(--accent-light); }
+    .priority-tag.low    { background: var(--bg-elevated); color: var(--fg-muted); }
+
+    /* delete button */
+    .item-delete {
+      opacity: 0;
+      background: none;
+      border: none;
+      color: var(--fg-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: opacity 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .task-item:hover .item-delete,
+    .commitment-item:hover .item-delete {
+      opacity: 1;
+    }
+
+    .item-delete:hover { color: var(--urgent); }
+
+    /* ── Commitments ── */
+    .commitment-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .commitment-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .commitment-meta {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-top: 3px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .commitment-who {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .who-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .who-dot.christophe { background: var(--accent); }
+    .who-dot.charles    { background: var(--accent-light); }
+
+    .status-select {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 12px;
+      padding: 4px 8px;
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .status-select.pending  { border-color: rgba(99,102,241,0.4); color: var(--accent-light); }
+    .status-select.delivered { border-color: rgba(34,197,94,0.4); color: var(--done); }
+    .status-select.missed   { border-color: rgba(239,68,68,0.4); color: var(--urgent); }
+
+    .status-select option { background: var(--bg-elevated); color: var(--fg); }
+
+    .due-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .due-badge.overdue { background: rgba(239,68,68,0.12); color: var(--urgent); }
+    .due-badge.today   { background: rgba(249,115,22,0.12); color: #f97316; }
+    .due-badge.soon    { background: rgba(99,102,241,0.12); color: var(--accent-light); }
+    .due-badge.future  { background: var(--bg-elevated); color: var(--fg-muted); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--fg-muted);
+      font-size: 14px;
+    }
+
+    /* ── Commitment add form (expanded) ── */
+    .commitment-add-form {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .commitment-add-form.open {
+      display: flex;
+    }
+
+    .commitment-form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .commitment-add-form input,
+    .commitment-add-form select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 9px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .commitment-add-form input:focus,
+    .commitment-add-form select:focus {
+      border-color: var(--accent);
+    }
+
+    .commitment-add-form input::placeholder { color: var(--fg-muted); }
+    .commitment-add-form input.flex-1 { flex: 1; }
+
+    .commitment-add-form select option { background: var(--bg-elevated); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { color: var(--fg); background: var(--bg-elevated); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: transform 0.2s, opacity 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .main {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+
+      .person-card {
+        position: static;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 14px 20px; }
+      .add-form { flex-wrap: wrap; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a href="/" class="topbar-brand">
+      <span class="brand-dot"></span>
+      PiloteHQ
+    </a>
+    <nav class="topbar-nav">
+      <a href="/dashboard" class="nav-link active">Charles Drappier</a>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Person sidebar -->
+    <aside>
+      <div class="person-card">
+        <div class="person-avatar">CD</div>
+        <div class="person-name">Charles Drappier</div>
+        <div class="person-role">Co-founder &amp; partner</div>
+
+        <div class="stats-grid">
+          <div class="stat-block">
+            <div class="stat-number accent"><%= taskStats.open_count %></div>
+            <div class="stat-label">Open tasks</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-number urgent"><%= taskStats.urgent_count %></div>
+            <div class="stat-label">Urgent</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-number done"><%= taskStats.done_count %></div>
+            <div class="stat-label">Done</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-number warn"><%= commitStats.pending_count %></div>
+            <div class="stat-label">Commitments</div>
+          </div>
+        </div>
+
+        <div class="person-divider"></div>
+
+        <div class="person-meta">
+          <% if (commitStats.overdue_count > 0) { %>
+          ⚠️ <strong style="color: var(--urgent);"><%= commitStats.overdue_count %> overdue</strong> commitment<%= commitStats.overdue_count > 1 ? 's' : '' %><br>
+          <% } %>
+          <%= commitStats.delivered_count %> commitment<%= commitStats.delivered_count != 1 ? 's' : '' %> delivered<br>
+          Last updated: today
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Tasks section -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            Tasks
+            <span class="section-badge" id="task-count"><%= tasks.filter(t => t.status === 'open').length %> open</span>
+          </div>
+        </div>
+
+        <!-- Add task form -->
+        <div class="add-form">
+          <input type="text" class="flex-1" id="task-input" placeholder="Add a task…" maxlength="500" />
+          <select id="task-priority">
+            <option value="normal">Normal</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-primary" onclick="addTask()">Add</button>
+        </div>
+
+        <!-- Task list -->
+        <ul class="task-list" id="task-list">
+          <% if (tasks.length === 0) { %>
+          <div class="empty-state" id="tasks-empty">No tasks yet. Add one above.</div>
+          <% } %>
+          <% tasks.forEach(task => { %>
+          <li class="task-item <%= task.status %>" id="task-<%= task.id %>" data-id="<%= task.id %>">
+            <button class="task-check" onclick="completeTask(<%= task.id %>)" title="Mark complete">
+              <svg class="check-icon" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="task-body">
+              <div class="task-title"><%= task.title %></div>
+              <div class="task-meta"><%= new Date(task.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %></div>
+            </div>
+            <% if (task.priority !== 'normal') { %>
+            <span class="priority-tag <%= task.priority %>"><%= task.priority %></span>
+            <% } %>
+            <button class="item-delete" onclick="deleteTask(<%= task.id %>)" title="Delete">×</button>
+          </li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <!-- Commitments section -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            Commitments
+            <span class="section-badge" id="commitment-count"><%= commitments.filter(c => c.status === 'pending').length %> pending</span>
+          </div>
+          <button class="btn btn-primary" onclick="toggleCommitmentForm()" id="add-commitment-btn">+ Add</button>
+        </div>
+
+        <!-- Add commitment form (hidden by default) -->
+        <div class="commitment-add-form" id="commitment-form">
+          <div class="commitment-form-row">
+            <input type="text" class="flex-1" id="commitment-title" placeholder="What was promised…" maxlength="500" />
+            <select id="commitment-made-by">
+              <option value="christophe">By Christophe</option>
+              <option value="charles">By Charles</option>
+            </select>
+          </div>
+          <div class="commitment-form-row">
+            <input type="date" id="commitment-due" style="flex:1; max-width:180px;" />
+            <button class="btn btn-primary" onclick="addCommitment()">Save</button>
+            <button class="btn btn-ghost" onclick="toggleCommitmentForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Commitment list -->
+        <ul class="commitment-list" id="commitment-list">
+          <% if (commitments.length === 0) { %>
+          <div class="empty-state" id="commitments-empty">No commitments logged yet.</div>
+          <% } %>
+          <% commitments.forEach(commitment => { %>
+          <%
+            const dueDate = commitment.due_date ? new Date(commitment.due_date) : null;
+            const today = new Date(); today.setHours(0,0,0,0);
+            let dueBadgeClass = '';
+            let dueBadgeText = '';
+            if (dueDate) {
+              const diff = Math.round((dueDate - today) / 86400000);
+              if (diff < 0) { dueBadgeClass = 'overdue'; dueBadgeText = 'Overdue'; }
+              else if (diff === 0) { dueBadgeClass = 'today'; dueBadgeText = 'Today'; }
+              else if (diff <= 3) { dueBadgeClass = 'soon'; dueBadgeText = 'In ' + diff + 'd'; }
+              else { dueBadgeClass = 'future'; dueBadgeText = dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+            }
+          %>
+          <li class="commitment-item" id="commitment-<%= commitment.id %>" data-id="<%= commitment.id %>">
+            <div class="commitment-body">
+              <div class="commitment-title"><%= commitment.title %></div>
+              <div class="commitment-meta">
+                <span class="commitment-who">
+                  <span class="who-dot <%= commitment.made_by %>"></span>
+                  <%= commitment.made_by === 'christophe' ? 'Christophe' : 'Charles' %>
+                </span>
+                <% if (dueDate) { %>
+                <span>Due <%= dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %></span>
+                <% } %>
+              </div>
+            </div>
+            <% if (dueDate && commitment.status === 'pending') { %>
+            <span class="due-badge <%= dueBadgeClass %>"><%= dueBadgeText %></span>
+            <% } %>
+            <select class="status-select <%= commitment.status %>"
+                    onchange="updateCommitmentStatus(<%= commitment.id %>, this.value, this)">
+              <option value="pending"   <%= commitment.status === 'pending'   ? 'selected' : '' %>>Pending</option>
+              <option value="delivered" <%= commitment.status === 'delivered' ? 'selected' : '' %>>Delivered</option>
+              <option value="missed"    <%= commitment.status === 'missed'    ? 'selected' : '' %>>Missed</option>
+            </select>
+            <button class="item-delete" onclick="deleteCommitment(<%= commitment.id %>)" title="Delete">×</button>
+          </li>
+          <% }) %>
+        </ul>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // ── Tasks ──────────────────────────────────────────────────────────────────
+  async function addTask() {
+    const input = document.getElementById('task-input');
+    const priority = document.getElementById('task-priority').value;
+    const title = input.value.trim();
+    if (!title) return input.focus();
+
+    const res = await fetch('/dashboard/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, priority })
+    });
+
+    if (!res.ok) return showToast('Failed to add task');
+    const task = await res.json();
+    input.value = '';
+    prependTask(task);
+    updateTaskCount(1);
+    showToast('Task added');
+  }
+
+  function prependTask(task) {
+    const list = document.getElementById('task-list');
+    const empty = document.getElementById('tasks-empty');
+    if (empty) empty.remove();
+
+    const li = document.createElement('li');
+    li.className = 'task-item open';
+    li.id = 'task-' + task.id;
+    li.dataset.id = task.id;
+
+    const date = new Date(task.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const priorityTag = task.priority !== 'normal'
+      ? `<span class="priority-tag ${task.priority}">${task.priority}</span>`
+      : '';
+
+    li.innerHTML = `
+      <button class="task-check" onclick="completeTask(${task.id})" title="Mark complete">
+        <svg class="check-icon" viewBox="0 0 12 12" fill="none">
+          <path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="task-body">
+        <div class="task-title">${escHtml(task.title)}</div>
+        <div class="task-meta">${date}</div>
+      </div>
+      ${priorityTag}
+      <button class="item-delete" onclick="deleteTask(${task.id})" title="Delete">×</button>
+    `;
+
+    list.insertBefore(li, list.firstChild);
+  }
+
+  async function completeTask(id) {
+    const li = document.getElementById('task-' + id);
+    if (!li || li.classList.contains('done')) return;
+
+    const res = await fetch('/dashboard/api/tasks/' + id + '/complete', { method: 'PATCH' });
+    if (!res.ok) return showToast('Failed to complete task');
+
+    li.classList.remove('open');
+    li.classList.add('done');
+    updateTaskCount(-1);
+    showToast('Task done ✓');
+  }
+
+  async function deleteTask(id) {
+    const res = await fetch('/dashboard/api/tasks/' + id, { method: 'DELETE' });
+    if (!res.ok) return showToast('Failed to delete task');
+
+    const li = document.getElementById('task-' + id);
+    const wasOpen = li && li.classList.contains('open');
+    if (li) li.remove();
+    if (wasOpen) updateTaskCount(-1);
+    showToast('Deleted');
+  }
+
+  function updateTaskCount(delta) {
+    const badge = document.getElementById('task-count');
+    const match = badge.textContent.match(/(\d+)/);
+    const current = match ? parseInt(match[1], 10) : 0;
+    const next = Math.max(0, current + delta);
+    badge.textContent = next + ' open';
+  }
+
+  // Enter key on task input
+  document.getElementById('task-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  // ── Commitments ────────────────────────────────────────────────────────────
+  function toggleCommitmentForm() {
+    const form = document.getElementById('commitment-form');
+    form.classList.toggle('open');
+    if (form.classList.contains('open')) {
+      document.getElementById('commitment-title').focus();
+    }
+  }
+
+  async function addCommitment() {
+    const title = document.getElementById('commitment-title').value.trim();
+    const made_by = document.getElementById('commitment-made-by').value;
+    const due_date = document.getElementById('commitment-due').value;
+
+    if (!title) return document.getElementById('commitment-title').focus();
+
+    const res = await fetch('/dashboard/api/commitments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, made_by, due_date: due_date || null })
+    });
+
+    if (!res.ok) return showToast('Failed to add commitment');
+    const commitment = await res.json();
+
+    document.getElementById('commitment-title').value = '';
+    document.getElementById('commitment-due').value = '';
+    toggleCommitmentForm();
+    prependCommitment(commitment);
+    updateCommitmentCount(1);
+    showToast('Commitment logged');
+  }
+
+  function prependCommitment(c) {
+    const list = document.getElementById('commitment-list');
+    const empty = document.getElementById('commitments-empty');
+    if (empty) empty.remove();
+
+    const li = document.createElement('li');
+    li.className = 'commitment-item';
+    li.id = 'commitment-' + c.id;
+    li.dataset.id = c.id;
+
+    const whoColor = c.made_by === 'christophe' ? 'christophe' : 'charles';
+    const whoLabel = c.made_by === 'christophe' ? 'Christophe' : 'Charles';
+
+    li.innerHTML = `
+      <div class="commitment-body">
+        <div class="commitment-title">${escHtml(c.title)}</div>
+        <div class="commitment-meta">
+          <span class="commitment-who">
+            <span class="who-dot ${whoColor}"></span>
+            ${whoLabel}
+          </span>
+        </div>
+      </div>
+      <select class="status-select pending"
+              onchange="updateCommitmentStatus(${c.id}, this.value, this)">
+        <option value="pending" selected>Pending</option>
+        <option value="delivered">Delivered</option>
+        <option value="missed">Missed</option>
+      </select>
+      <button class="item-delete" onclick="deleteCommitment(${c.id})" title="Delete">×</button>
+    `;
+
+    list.insertBefore(li, list.firstChild);
+  }
+
+  async function updateCommitmentStatus(id, status, selectEl) {
+    const res = await fetch('/dashboard/api/commitments/' + id + '/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+
+    if (!res.ok) return showToast('Failed to update commitment');
+
+    // Update select styling
+    selectEl.className = 'status-select ' + status;
+    if (status !== 'pending') updateCommitmentCount(-1);
+    showToast(status === 'delivered' ? 'Delivered ✓' : status === 'missed' ? 'Marked missed' : 'Updated');
+  }
+
+  async function deleteCommitment(id) {
+    const res = await fetch('/dashboard/api/commitments/' + id, { method: 'DELETE' });
+    if (!res.ok) return showToast('Failed to delete commitment');
+
+    const li = document.getElementById('commitment-' + id);
+    const wasPending = li && li.querySelector('.status-select.pending');
+    if (li) li.remove();
+    if (wasPending) updateCommitmentCount(-1);
+    showToast('Deleted');
+  }
+
+  function updateCommitmentCount(delta) {
+    const badge = document.getElementById('commitment-count');
+    const match = badge.textContent.match(/(\d+)/);
+    const current = match ? parseInt(match[1], 10) : 0;
+    const next = Math.max(0, current + delta);
+    badge.textContent = next + ' pending';
+  }
+
+  // Enter key on commitment title
+  document.getElementById('commitment-title').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addCommitment();
+  });
+
+  // ── Utility ────────────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+<%- analyticsSnippet %>
+</body>
+</html>
